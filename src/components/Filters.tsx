@@ -1,0 +1,114 @@
+import type { ActivityCategory, SearchFilters } from '../types/activity';
+import { CATEGORY_CONFIG, CITIES, AGE_RANGE } from '../utils/constants';
+
+interface FiltersProps {
+  filters: SearchFilters;
+  updateFilter: <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => void;
+  toggleCategory: (category: ActivityCategory) => void;
+  resetFilters: () => void;
+  activeFilterCount: number;
+}
+
+export function Filters({
+  filters,
+  updateFilter,
+  toggleCategory,
+  resetFilters,
+  activeFilterCount,
+}: FiltersProps) {
+  const categories = Object.keys(CATEGORY_CONFIG) as ActivityCategory[];
+
+  return (
+    <aside className="filters">
+      <div className="filters-header">
+        <h3>
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="filter-count-badge">{activeFilterCount}</span>
+          )}
+        </h3>
+        {activeFilterCount > 0 && (
+          <button className="clear-filters" onClick={resetFilters}>
+            Clear all
+          </button>
+        )}
+      </div>
+
+      <div className="filter-section">
+        <h4>Category</h4>
+        <div className="category-pills">
+          {categories.map(cat => {
+            const config = CATEGORY_CONFIG[cat];
+            const isActive = filters.categories.includes(cat);
+            return (
+              <button
+                key={cat}
+                className={`category-pill ${isActive ? 'active' : ''}`}
+                style={isActive ? { backgroundColor: config.color, borderColor: config.color } : {}}
+                onClick={() => toggleCategory(cat)}
+              >
+                {config.icon} {config.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="filter-section">
+        <h4>Age Range</h4>
+        <div className="age-slider-group">
+          <label>
+            Min: {filters.ageRange[0]}
+            <input
+              type="range"
+              min={AGE_RANGE.min}
+              max={AGE_RANGE.max}
+              value={filters.ageRange[0]}
+              onChange={e =>
+                updateFilter('ageRange', [Number(e.target.value), filters.ageRange[1]])
+              }
+            />
+          </label>
+          <label>
+            Max: {filters.ageRange[1]}
+            <input
+              type="range"
+              min={AGE_RANGE.min}
+              max={AGE_RANGE.max}
+              value={filters.ageRange[1]}
+              onChange={e =>
+                updateFilter('ageRange', [filters.ageRange[0], Number(e.target.value)])
+              }
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="filter-section">
+        <h4>City</h4>
+        <select
+          className="city-select"
+          value={filters.city}
+          onChange={e => updateFilter('city', e.target.value)}
+        >
+          {CITIES.map(city => (
+            <option key={city} value={city}>
+              {city}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="filter-section">
+        <label className="free-only-label">
+          <input
+            type="checkbox"
+            checked={filters.freeOnly}
+            onChange={e => updateFilter('freeOnly', e.target.checked)}
+          />
+          Free activities only
+        </label>
+      </div>
+    </aside>
+  );
+}

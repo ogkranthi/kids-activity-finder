@@ -1,0 +1,97 @@
+import { MapPin, Calendar, Clock, DollarSign } from 'lucide-react';
+import { format, differenceInDays, parseISO } from 'date-fns';
+import type { Activity } from '../types/activity';
+import { CATEGORY_CONFIG } from '../utils/constants';
+
+interface ActivityCardProps {
+  activity: Activity;
+}
+
+export function ActivityCard({ activity }: ActivityCardProps) {
+  const config = CATEGORY_CONFIG[activity.category];
+  const isFree = activity.registration.fee === 0;
+  const deadlineSoon =
+    activity.registration.deadline &&
+    differenceInDays(parseISO(activity.registration.deadline), new Date()) <= 7 &&
+    differenceInDays(parseISO(activity.registration.deadline), new Date()) >= 0;
+
+  const formatDate = (dateStr: string) => {
+    if (!dateStr) return '';
+    return format(parseISO(dateStr), 'MMM d, yyyy');
+  };
+
+  return (
+    <div className="activity-card">
+      <div className="card-badges">
+        <span
+          className="category-badge"
+          style={{ backgroundColor: config.color }}
+        >
+          {config.icon} {config.label}
+        </span>
+        {isFree && <span className="free-badge">Free</span>}
+        {deadlineSoon && <span className="deadline-badge">Deadline Soon</span>}
+      </div>
+
+      <h3 className="card-title">{activity.title}</h3>
+      <p className="card-description">{activity.description}</p>
+
+      <div className="card-details">
+        <div className="detail-row">
+          <MapPin size={16} />
+          <span>{activity.location.name}, {activity.location.city}</span>
+        </div>
+        <div className="detail-row">
+          <Calendar size={16} />
+          <span>
+            {formatDate(activity.schedule.startDate)}
+            {activity.schedule.endDate !== activity.schedule.startDate &&
+              ` - ${formatDate(activity.schedule.endDate)}`}
+          </span>
+        </div>
+        <div className="detail-row">
+          <Clock size={16} />
+          <span>{activity.schedule.time} &middot; {activity.schedule.days.join(', ')}</span>
+        </div>
+        <div className="detail-row">
+          <DollarSign size={16} />
+          <span>{isFree ? 'Free' : `$${activity.registration.fee}`} &middot; {activity.registration.feeDescription}</span>
+        </div>
+      </div>
+
+      <div className="card-meta">
+        <span className="age-pill">Ages {activity.ageMin}-{activity.ageMax}</span>
+        <span className="provider">{activity.provider}</span>
+      </div>
+
+      <div className="card-tags">
+        {activity.tags.map(tag => (
+          <span key={tag} className="tag">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <div className="card-actions">
+        {activity.registration.required && activity.registration.url && (
+          <a
+            href={activity.registration.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="register-btn"
+          >
+            Register
+          </a>
+        )}
+        <a
+          href={activity.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="source-link"
+        >
+          Source: {activity.source}
+        </a>
+      </div>
+    </div>
+  );
+}
