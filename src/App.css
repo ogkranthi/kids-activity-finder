@@ -1191,12 +1191,18 @@ html.dark .waitlist-zip {
 /* Micro-animations */
 .activity-card {
   transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+  outline: none;
 }
 
-.activity-card:hover {
+.activity-card:hover,
+.activity-card:focus-visible {
   box-shadow: var(--shadow-lg);
   transform: translateY(-3px);
   border-color: var(--primary);
+}
+
+.activity-card:focus-visible {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.4), var(--shadow-lg);
 }
 
 .category-pill,

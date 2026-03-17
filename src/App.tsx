@@ -9,6 +9,8 @@ import { SkeletonGrid } from './components/SkeletonCard';
 import { Footer } from './components/Footer';
 import { useActivities } from './hooks/useActivities';
 import { useSavedActivities } from './hooks/useSavedActivities';
+import { useKeyboardNav } from './hooks/useKeyboardNav';
+import { useAnalytics } from './hooks/useAnalytics';
 import { sampleActivities } from './data/sampleActivities';
 import type { Activity } from './types/activity';
 import './App.css';
@@ -37,7 +39,7 @@ function App() {
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const resultsRef = useRef<HTMLDivElement>(null);
+  const scrollTargetRef = useRef<HTMLDivElement>(null);
   const { dark, toggleDark } = useDarkMode();
 
   // Simulate async data load
@@ -61,13 +63,37 @@ function App() {
   const { isSaved, toggleSaved, savedCount } = useSavedActivities();
   const savedActivities = sampleActivities.filter(a => isSaved(a.id));
 
+  const analytics = useAnalytics();
+
+  // Track page view once on mount
+  useEffect(() => { analytics.trackPageView(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const { gridRef } = useKeyboardNav({
+    activities: activeTab === 'saved' ? savedActivities : filteredActivities,
+    onOpen: setSelectedActivity,
+    isModalOpen: !!selectedActivity,
+  });
+
   const handleQueryChange = (value: string) => {
     updateFilter('query', value);
-    if (value && resultsRef.current) {
-      setTimeout(() => {
-        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
+    if (value) {
+      analytics.trackSearch(value, filteredActivities.length);
+      if (scrollTargetRef.current) {
+        setTimeout(() => {
+          scrollTargetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
     }
+  };
+
+  const handleCardOpen = (activity: Activity) => {
+    analytics.trackCardOpen(activity.id, activity.title);
+    setSelectedActivity(activity);
+  };
+
+  const handleToggleSave = (id: string) => {
+    analytics.trackSaveToggle(id, !isSaved(id));
+    toggleSaved(id);
   };
 
   const lastUpdated = new Date(LAST_SCRAPED).toLocaleDateString('en-US', {
@@ -110,7 +136,7 @@ function App() {
               activeFilterCount={activeFilterCount}
             />
 
-            <div className={`content-layout${filtersOpen ? ' filters-visible' : ''}`} ref={resultsRef}>
+            <div className={`content-layout${filtersOpen ? ' filters-visible' : ''}`} ref={scrollTargetRef}>
               <Filters
                 filters={filters}
                 updateFilter={updateFilter}
@@ -121,7 +147,7 @@ function App() {
                 isOpen={filtersOpen}
               />
 
-              <div className="activity-grid">
+              <div className="activity-grid" ref={gridRef}>
                 {isLoading ? (
                   <SkeletonGrid count={6} />
                 ) : filteredActivities.length === 0 ? (
@@ -141,8 +167,8 @@ function App() {
                       key={activity.id}
                       activity={activity}
                       isSaved={isSaved(activity.id)}
-                      onToggleSave={toggleSaved}
-                      onOpen={setSelectedActivity}
+                      onToggleSave={handleToggleSave}
+                      onOpen={handleCardOpen}
                     />
                   ))
                 )}
@@ -166,8 +192,8 @@ function App() {
                     key={activity.id}
                     activity={activity}
                     isSaved={true}
-                    onToggleSave={toggleSaved}
-                    onOpen={setSelectedActivity}
+                    onToggleSave={handleToggleSave}
+                    onOpen={handleCardOpen}
                   />
                 ))
               )}
@@ -182,10 +208,10 @@ function App() {
         <ActivityModal
           activity={selectedActivity}
           isSaved={isSaved(selectedActivity.id)}
-          onToggleSave={toggleSaved}
+          onToggleSave={handleToggleSave}
           onClose={() => setSelectedActivity(null)}
           allActivities={sampleActivities}
-          onOpen={setSelectedActivity}
+          onOpen={handleCardOpen}
         />
       )}
     </div>

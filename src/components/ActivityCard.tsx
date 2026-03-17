@@ -35,7 +35,11 @@ export function ActivityCard({ activity, isSaved = false, onToggleSave, onOpen }
     <div
       className="activity-card"
       onClick={() => onOpen?.(activity)}
+      onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && onOpen) { e.preventDefault(); onOpen(activity); }}}
       style={{ cursor: onOpen ? 'pointer' : 'default' }}
+      tabIndex={onOpen ? 0 : undefined}
+      role={onOpen ? 'button' : undefined}
+      aria-label={onOpen ? `View details for ${activity.title}` : undefined}
     >
       {onToggleSave && (
         <button

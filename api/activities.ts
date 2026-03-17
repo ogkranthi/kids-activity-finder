@@ -1,10 +1,25 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { ActivityCategory } from './data/activities';
 import { sampleActivities } from './data/activities';
+import { rateLimit, rateLimitStatus } from './lib/rateLimit';
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // Rate limit: 120 requests per minute per IP
+  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0] ?? 'unknown';
+  const key = `activities:${ip}`;
+  const limited = rateLimit(key, 120, 60_000);
+  const { remaining, resetAt } = rateLimitStatus(key, 120);
+
+  res.setHeader('X-RateLimit-Limit', '120');
+  res.setHeader('X-RateLimit-Remaining', String(remaining));
+  res.setHeader('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
+
+  if (limited) {
+    return res.status(429).json({ error: 'Too many requests. Please slow down.' });
   }
 
   const {

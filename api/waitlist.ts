@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { rateLimit } from './lib/rateLimit';
 
 interface WaitlistEntry {
   email: string;
@@ -9,6 +10,12 @@ interface WaitlistEntry {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // Rate limit: 5 signups per hour per IP
+  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0] ?? 'unknown';
+  if (rateLimit(`waitlist:${ip}`, 5, 60 * 60_000)) {
+    return res.status(429).json({ error: 'Too many requests. Please try again later.' });
   }
 
   const { email, zip } = req.body as Partial<WaitlistEntry>;
