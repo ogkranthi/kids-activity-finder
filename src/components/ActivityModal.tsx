@@ -12,9 +12,18 @@ interface ActivityModalProps {
   isSaved: boolean;
   onToggleSave: (id: string) => void;
   onClose: () => void;
+  allActivities?: Activity[];
+  onOpen?: (activity: Activity) => void;
 }
 
-export function ActivityModal({ activity, isSaved, onToggleSave, onClose }: ActivityModalProps) {
+export function ActivityModal({ activity, isSaved, onToggleSave, onClose, allActivities = [], onOpen }: ActivityModalProps) {
+  const similar = allActivities
+    .filter(a => a.id !== activity.id && (
+      a.category === activity.category ||
+      a.location.city === activity.location.city ||
+      a.tags.some(t => activity.tags.includes(t))
+    ))
+    .slice(0, 3);
   const config = CATEGORY_CONFIG[activity.category];
   const isFree = activity.registration.fee === 0;
 
@@ -151,6 +160,29 @@ export function ActivityModal({ activity, isSaved, onToggleSave, onClose }: Acti
           <div className="card-tags">
             {activity.tags.map(tag => <span key={tag} className="tag">{tag}</span>)}
           </div>
+
+          {/* Similar Activities */}
+          {similar.length > 0 && onOpen && (
+            <div className="similar-activities">
+              <h4>Similar Activities</h4>
+              <div className="similar-list">
+                {similar.map(a => {
+                  const cfg = CATEGORY_CONFIG[a.category];
+                  return (
+                    <button key={a.id} className="similar-item" onClick={() => onOpen(a)}>
+                      <span className="similar-badge" style={{ backgroundColor: cfg.color }}>
+                        {cfg.icon}
+                      </span>
+                      <div className="similar-info">
+                        <strong>{a.title}</strong>
+                        <span>{a.provider} · {a.location.city}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}

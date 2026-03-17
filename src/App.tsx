@@ -130,6 +130,8 @@ function App() {
           isSaved={isSaved(selectedActivity.id)}
           onToggleSave={toggleSaved}
           onClose={() => setSelectedActivity(null)}
+          allActivities={sampleActivities}
+          onOpen={setSelectedActivity}
         />
       )}
     </div>
