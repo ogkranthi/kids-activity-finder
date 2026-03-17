@@ -1,13 +1,15 @@
-import { MapPin, Calendar, Clock, DollarSign } from 'lucide-react';
+import { MapPin, Calendar, Clock, DollarSign, Heart } from 'lucide-react';
 import { format, differenceInDays, parseISO } from 'date-fns';
 import type { Activity } from '../types/activity';
 import { CATEGORY_CONFIG } from '../utils/constants';
 
 interface ActivityCardProps {
   activity: Activity;
+  isSaved?: boolean;
+  onToggleSave?: (id: string) => void;
 }
 
-export function ActivityCard({ activity }: ActivityCardProps) {
+export function ActivityCard({ activity, isSaved = false, onToggleSave }: ActivityCardProps) {
   const config = CATEGORY_CONFIG[activity.category];
   const isFree = activity.registration.fee === 0;
   const deadlineSoon =
@@ -22,6 +24,16 @@ export function ActivityCard({ activity }: ActivityCardProps) {
 
   return (
     <div className="activity-card">
+      {onToggleSave && (
+        <button
+          className={`save-btn${isSaved ? ' saved' : ''}`}
+          onClick={() => onToggleSave(activity.id)}
+          aria-label={isSaved ? 'Remove from saved' : 'Save activity'}
+          title={isSaved ? 'Remove from saved' : 'Save activity'}
+        >
+          <Heart size={18} fill={isSaved ? 'currentColor' : 'none'} />
+        </button>
+      )}
       <div className="card-badges">
         <span
           className="category-badge"

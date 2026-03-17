@@ -5,7 +5,7 @@ Mark items as `[x]` when a PR is opened (not when merged).
 
 ## Priority 1 — Core Functionality
 
-- [ ] Add "saved activities" with localStorage persistence — heart icon on cards, saved page/section
+- [x] Add "saved activities" with localStorage persistence — heart icon on cards, saved page/section
 - [ ] Add email capture / waitlist form in hero section — collect email + zip code, store in Vercel KV or API
 - [ ] Add activity detail modal/page — click card to see full details, share link, map embed
 - [ ] Add "registration deadline" countdown on cards approaching deadline (< 3 days)
