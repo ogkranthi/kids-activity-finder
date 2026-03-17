@@ -42,7 +42,7 @@ Mark items as `[x]` when a PR is opened (not when merged).
 
 ## Priority 5 — Infrastructure
 
-- [ ] Add Vercel Postgres or Supabase for persistent activity storage
+- [x] Add Vercel Postgres or Supabase for persistent activity storage
 - [x] Add error boundary component for graceful error handling
 - [x] Add simple analytics (page views, search queries, popular categories)
 - [x] Add rate limiting on API endpoints

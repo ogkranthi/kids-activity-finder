@@ -1,6 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { allScrapers } from './scrapers/base';
 import { normalizeWithAI } from './scrapers/normalize';
+import { upsertActivities } from './lib/db';
+import type { Activity } from './data/activities';
+
+const DB_ENABLED = !!process.env.POSTGRES_URL;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -9,7 +13,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const authHeader = req.headers.authorization;
   const expectedToken = process.env.SCRAPE_SECRET;
-
   if (!expectedToken || authHeader !== `Bearer ${expectedToken}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
@@ -24,13 +27,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(404).json({ error: `No scraper found matching: ${sourceFilter}` });
   }
 
-  const results: { source: string; activitiesFound: number; error?: string }[] = [];
+  const results: {
+    source: string;
+    activitiesFound: number;
+    saved?: number;
+    errors?: number;
+    error?: string;
+  }[] = [];
 
   for (const scraper of scrapers) {
     try {
       const rawData = await scraper.scrape();
-      const activities = await normalizeWithAI(rawData);
-      results.push({ source: scraper.name, activitiesFound: activities.length });
+      const normalized = await normalizeWithAI(rawData);
+      const activities = normalized as Activity[];
+
+      let saved = 0;
+      let dbErrors = 0;
+
+      if (DB_ENABLED && activities.length > 0) {
+        const result = await upsertActivities(activities);
+        saved = result.saved;
+        dbErrors = result.errors;
+      }
+
+      results.push({
+        source: scraper.name,
+        activitiesFound: activities.length,
+        ...(DB_ENABLED ? { saved, errors: dbErrors } : {}),
+      });
     } catch (error) {
       results.push({
         source: scraper.name,
@@ -45,6 +69,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     summary: {
       scrapersRun: results.length,
       totalActivities: results.reduce((sum, r) => sum + r.activitiesFound, 0),
+      totalSaved: DB_ENABLED ? results.reduce((sum, r) => sum + (r.saved ?? 0), 0) : undefined,
+      dbEnabled: DB_ENABLED,
       timestamp: new Date().toISOString(),
     },
     results,
