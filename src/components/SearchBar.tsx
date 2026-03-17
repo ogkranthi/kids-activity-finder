@@ -1,4 +1,4 @@
-import { Search, ArrowUpDown } from 'lucide-react';
+import { Search, ArrowUpDown, SlidersHorizontal } from 'lucide-react';
 import type { SortOption } from '../hooks/useActivities';
 
 interface SearchBarProps {
@@ -7,6 +7,9 @@ interface SearchBarProps {
   resultCount: number;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
+  onToggleFilters?: () => void;
+  filtersOpen?: boolean;
+  activeFilterCount?: number;
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -17,7 +20,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'deadline', label: 'Registration deadline' },
 ];
 
-export function SearchBar({ query, onQueryChange, resultCount, sortBy, onSortChange }: SearchBarProps) {
+export function SearchBar({ query, onQueryChange, resultCount, sortBy, onSortChange, onToggleFilters, filtersOpen, activeFilterCount }: SearchBarProps) {
   return (
     <div className="search-bar">
       <div className="search-input-wrapper">
@@ -45,6 +48,20 @@ export function SearchBar({ query, onQueryChange, resultCount, sortBy, onSortCha
           ))}
         </select>
       </div>
+
+      {onToggleFilters && (
+        <button
+          className={`filter-toggle-btn${filtersOpen ? ' active' : ''}`}
+          onClick={onToggleFilters}
+          aria-label="Toggle filters"
+        >
+          <SlidersHorizontal size={16} />
+          Filters
+          {(activeFilterCount ?? 0) > 0 && (
+            <span className="tab-count">{activeFilterCount}</span>
+          )}
+        </button>
+      )}
 
       <span className="result-count">
         {resultCount} {resultCount === 1 ? 'activity' : 'activities'} found

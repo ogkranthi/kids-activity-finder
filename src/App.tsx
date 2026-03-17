@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { SearchBar } from './components/SearchBar';
 import { Filters } from './components/Filters';
 import { ActivityCard } from './components/ActivityCard';
 import { ActivityModal } from './components/ActivityModal';
+import { SkeletonGrid } from './components/SkeletonCard';
 import { Footer } from './components/Footer';
 import { useActivities } from './hooks/useActivities';
 import { useSavedActivities } from './hooks/useSavedActivities';
@@ -14,9 +15,36 @@ import './App.css';
 
 type Tab = 'all' | 'saved';
 
+const LAST_SCRAPED = '2026-03-15T08:00:00Z';
+
+function useDarkMode() {
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem('kf_dark');
+    if (saved !== null) return saved === '1';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('kf_dark', dark ? '1' : '0');
+  }, [dark]);
+
+  return { dark, toggleDark: () => setDark(d => !d) };
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('all');
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const { dark, toggleDark } = useDarkMode();
+
+  // Simulate async data load
+  useEffect(() => {
+    const t = setTimeout(() => setIsLoading(false), 800);
+    return () => clearTimeout(t);
+  }, []);
 
   const {
     filteredActivities,
@@ -31,12 +59,24 @@ function App() {
   } = useActivities(sampleActivities);
 
   const { isSaved, toggleSaved, savedCount } = useSavedActivities();
-
   const savedActivities = sampleActivities.filter(a => isSaved(a.id));
+
+  const handleQueryChange = (value: string) => {
+    updateFilter('query', value);
+    if (value && resultsRef.current) {
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  };
+
+  const lastUpdated = new Date(LAST_SCRAPED).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
 
   return (
     <div className="app">
-      <Header />
+      <Header dark={dark} onToggleDark={toggleDark} />
       <HeroSection />
 
       <main className="main-content">
@@ -54,19 +94,23 @@ function App() {
             Saved
             {savedCount > 0 && <span className="tab-count">{savedCount}</span>}
           </button>
+          <span className="last-updated">Last updated: {lastUpdated}</span>
         </div>
 
         {activeTab === 'all' && (
           <>
             <SearchBar
               query={filters.query}
-              onQueryChange={value => updateFilter('query', value)}
+              onQueryChange={handleQueryChange}
               resultCount={filteredActivities.length}
               sortBy={sortBy}
               onSortChange={setSortBy}
+              onToggleFilters={() => setFiltersOpen(o => !o)}
+              filtersOpen={filtersOpen}
+              activeFilterCount={activeFilterCount}
             />
 
-            <div className="content-layout">
+            <div className={`content-layout${filtersOpen ? ' filters-visible' : ''}`} ref={resultsRef}>
               <Filters
                 filters={filters}
                 updateFilter={updateFilter}
@@ -74,13 +118,22 @@ function App() {
                 toggleCity={toggleCity}
                 resetFilters={resetFilters}
                 activeFilterCount={activeFilterCount}
+                isOpen={filtersOpen}
               />
 
               <div className="activity-grid">
-                {filteredActivities.length === 0 ? (
+                {isLoading ? (
+                  <SkeletonGrid count={6} />
+                ) : filteredActivities.length === 0 ? (
                   <div className="no-results">
+                    <div className="empty-illustration">🔍</div>
                     <h3>No activities found</h3>
                     <p>Try adjusting your filters or search terms.</p>
+                    {activeFilterCount > 0 && (
+                      <button className="register-btn" style={{ marginTop: '1rem' }} onClick={resetFilters}>
+                        Clear all filters
+                      </button>
+                    )}
                   </div>
                 ) : (
                   filteredActivities.map(activity => (
@@ -103,6 +156,7 @@ function App() {
             <div className="activity-grid">
               {savedActivities.length === 0 ? (
                 <div className="no-results">
+                  <div className="empty-illustration">🩷</div>
                   <h3>No saved activities yet</h3>
                   <p>Tap the ♥ on any activity to save it here.</p>
                 </div>

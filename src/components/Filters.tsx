@@ -8,6 +8,7 @@ interface FiltersProps {
   toggleCity: (city: string) => void;
   resetFilters: () => void;
   activeFilterCount: number;
+  isOpen?: boolean;
 }
 
 export function Filters({
@@ -17,12 +18,13 @@ export function Filters({
   toggleCity,
   resetFilters,
   activeFilterCount,
+  isOpen,
 }: FiltersProps) {
   const categories = Object.keys(CATEGORY_CONFIG) as ActivityCategory[];
   const cityOptions = CITIES.filter(c => c !== 'All Cities');
 
   return (
-    <aside className="filters">
+    <aside className={`filters${isOpen === false ? ' filters-collapsed' : ''}`}>
       <div className="filters-header">
         <h3>
           Filters

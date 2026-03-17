@@ -12,6 +12,23 @@
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
   --radius: 8px;
   --radius-lg: 12px;
+  --skeleton: #e2e8f0;
+  --skeleton-shine: #f1f5f9;
+}
+
+/* Dark mode */
+html.dark {
+  --bg: #0f172a;
+  --bg-card: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --border-light: #1e293b;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --skeleton: #1e293b;
+  --skeleton-shine: #334155;
 }
 
 * {
@@ -70,6 +87,29 @@ body {
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
   font-weight: 500;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dark-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.dark-toggle:hover {
+  color: var(--primary);
+  border-color: var(--primary);
 }
 
 /* Hero */
@@ -1073,6 +1113,134 @@ body {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
+/* Dark mode overrides for hero form inputs */
+html.dark .waitlist-input-wrapper input,
+html.dark .waitlist-zip {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Last updated */
+.last-updated {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* Mobile filter toggle button */
+.filter-toggle-btn {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+
+.filter-toggle-btn:hover,
+.filter-toggle-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Skeleton cards */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: var(--radius);
+}
+
+.skeleton-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-badges { display: flex; gap: 0.5rem; }
+.skeleton-badge { height: 1.25rem; width: 80px; border-radius: 999px; }
+.skeleton-title { height: 1.4rem; width: 80%; }
+.skeleton-line { height: 0.875rem; width: 100%; }
+.skeleton-line.short { width: 60%; }
+.skeleton-details { display: flex; flex-direction: column; gap: 0.4rem; }
+.skeleton-btn { height: 2rem; width: 100px; margin-top: auto; }
+
+/* Micro-animations */
+.activity-card {
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+}
+
+.activity-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-3px);
+  border-color: var(--primary);
+}
+
+.category-pill,
+.city-chip,
+.quick-pill {
+  transition: all 0.15s ease;
+}
+
+.category-pill:active,
+.city-chip:active,
+.quick-pill:active {
+  transform: scale(0.95);
+}
+
+.register-btn {
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.register-btn:active {
+  transform: scale(0.97);
+}
+
+/* Empty state illustrations */
+.empty-illustration {
+  font-size: 3.5rem;
+  margin-bottom: 0.5rem;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Filters collapsible on mobile */
+.filters-collapsed {
+  display: none !important;
+}
+
+.filters-visible .filters {
+  display: block;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .hero h1 {
@@ -1095,6 +1263,15 @@ body {
 
   .filters {
     position: static;
+    display: none;
+  }
+
+  .filters-visible .filters {
+    display: block;
+  }
+
+  .filter-toggle-btn {
+    display: flex;
   }
 
   .activity-grid {
@@ -1103,5 +1280,29 @@ body {
 
   .footer-inner {
     grid-template-columns: 1fr;
+  }
+
+  .last-updated {
+    display: none;
+  }
+
+  .tab-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sort-select {
+    min-width: 140px;
+  }
+
+  .modal {
+    max-height: 95vh;
+    margin-top: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
   }
 }
