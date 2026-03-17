@@ -22,16 +22,16 @@ Mark items as `[x]` when a PR is opened (not when merged).
 ## Priority 3 — Data & Scrapers
 
 - [x] Add more sample activities (at least 20 total, covering all categories)
-- [ ] Add Westford Recreation Department scraper
-- [ ] Add Billerica Recreation Department scraper
-- [ ] Add Tewksbury Recreation Department scraper
+- [x] Add Westford Recreation Department scraper
+- [x] Add Billerica Recreation Department scraper
+- [x] Add Tewksbury Recreation Department scraper
 - [x] Set up Vitest and add unit tests for the filtering logic in useActivities
 
 ## Priority 4 — Polish & UX
 
 - [x] Add loading skeleton cards while data loads
 - [x] Add smooth scroll-to-results when search is used
-- [ ] Add keyboard navigation support (arrow keys through cards, Enter to open)
+- [x] Add keyboard navigation support (arrow keys through cards, Enter to open)
 - [x] Add dark mode toggle with CSS variables
 - [x] Add "last updated" timestamp showing when data was last scraped
 - [x] Improve mobile responsive design — collapsible filter sidebar
@@ -44,6 +44,6 @@ Mark items as `[x]` when a PR is opened (not when merged).
 
 - [ ] Add Vercel Postgres or Supabase for persistent activity storage
 - [x] Add error boundary component for graceful error handling
-- [ ] Add simple analytics (page views, search queries, popular categories)
-- [ ] Add rate limiting on API endpoints
+- [x] Add simple analytics (page views, search queries, popular categories)
+- [x] Add rate limiting on API endpoints
 - [x] Add health check endpoint at /api/health
