@@ -5,6 +5,7 @@ interface FiltersProps {
   filters: SearchFilters;
   updateFilter: <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => void;
   toggleCategory: (category: ActivityCategory) => void;
+  toggleCity: (city: string) => void;
   resetFilters: () => void;
   activeFilterCount: number;
 }
@@ -13,10 +14,12 @@ export function Filters({
   filters,
   updateFilter,
   toggleCategory,
+  toggleCity,
   resetFilters,
   activeFilterCount,
 }: FiltersProps) {
   const categories = Object.keys(CATEGORY_CONFIG) as ActivityCategory[];
+  const cityOptions = CITIES.filter(c => c !== 'All Cities');
 
   return (
     <aside className="filters">
@@ -34,6 +37,23 @@ export function Filters({
         )}
       </div>
 
+      {/* Quick Filters */}
+      <div className="filter-section">
+        <h4>Quick Filters</h4>
+        <div className="quick-filter-pills">
+          {(['none', 'this-week', 'this-weekend'] as const).map(qf => (
+            <button
+              key={qf}
+              className={`quick-pill${filters.quickFilter === qf ? ' active' : ''}`}
+              onClick={() => updateFilter('quickFilter', qf)}
+            >
+              {qf === 'none' ? 'All' : qf === 'this-week' ? '📅 This Week' : '🌟 This Weekend'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category */}
       <div className="filter-section">
         <h4>Category</h4>
         <div className="category-pills">
@@ -54,6 +74,7 @@ export function Filters({
         </div>
       </div>
 
+      {/* Age Range */}
       <div className="filter-section">
         <h4>Age Range</h4>
         <div className="age-slider-group">
@@ -84,19 +105,54 @@ export function Filters({
         </div>
       </div>
 
+      {/* City chips (multi-select) */}
       <div className="filter-section">
         <h4>City</h4>
-        <select
-          className="city-select"
-          value={filters.city}
-          onChange={e => updateFilter('city', e.target.value)}
-        >
-          {CITIES.map(city => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
+        <div className="city-chips">
+          {cityOptions.map(city => {
+            const active = filters.cities.includes(city);
+            return (
+              <button
+                key={city}
+                className={`city-chip${active ? ' active' : ''}`}
+                onClick={() => toggleCity(city)}
+              >
+                {city}
+              </button>
+            );
+          })}
+        </div>
+        {filters.cities.length > 0 && (
+          <button className="clear-filters" style={{ marginTop: '0.5rem', fontSize: '0.75rem' }} onClick={() => updateFilter('cities', [])}>
+            Clear cities
+          </button>
+        )}
+      </div>
+
+      {/* Date Range */}
+      <div className="filter-section">
+        <h4>Date Range</h4>
+        <div className="date-range-group">
+          <label>
+            From
+            <input
+              type="date"
+              className="date-input"
+              value={filters.dateRange[0]}
+              onChange={e => updateFilter('dateRange', [e.target.value, filters.dateRange[1]])}
+            />
+          </label>
+          <label>
+            To
+            <input
+              type="date"
+              className="date-input"
+              value={filters.dateRange[1]}
+              min={filters.dateRange[0] || undefined}
+              onChange={e => updateFilter('dateRange', [filters.dateRange[0], e.target.value])}
+            />
+          </label>
+        </div>
       </div>
 
       <div className="filter-section">

@@ -56,7 +56,8 @@ export interface SearchFilters {
   query: string;
   ageRange: [number, number];
   categories: ActivityCategory[];
-  city: string;
+  cities: string[];
   dateRange: [string, string];
   freeOnly: boolean;
+  quickFilter: 'none' | 'this-week' | 'this-weekend';
 }

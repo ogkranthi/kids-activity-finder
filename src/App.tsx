@@ -23,6 +23,7 @@ function App() {
     filters,
     updateFilter,
     toggleCategory,
+    toggleCity,
     resetFilters,
     activeFilterCount,
     sortBy,
@@ -70,6 +71,7 @@ function App() {
                 filters={filters}
                 updateFilter={updateFilter}
                 toggleCategory={toggleCategory}
+                toggleCity={toggleCity}
                 resetFilters={resetFilters}
                 activeFilterCount={activeFilterCount}
               />
