@@ -7,15 +7,24 @@ interface ActivityCardProps {
   activity: Activity;
   isSaved?: boolean;
   onToggleSave?: (id: string) => void;
+  onOpen?: (activity: Activity) => void;
 }
 
-export function ActivityCard({ activity, isSaved = false, onToggleSave }: ActivityCardProps) {
+export function ActivityCard({ activity, isSaved = false, onToggleSave, onOpen }: ActivityCardProps) {
   const config = CATEGORY_CONFIG[activity.category];
   const isFree = activity.registration.fee === 0;
-  const deadlineSoon =
-    activity.registration.deadline &&
-    differenceInDays(parseISO(activity.registration.deadline), new Date()) <= 7 &&
-    differenceInDays(parseISO(activity.registration.deadline), new Date()) >= 0;
+  const daysUntilDeadline = activity.registration.deadline
+    ? differenceInDays(parseISO(activity.registration.deadline), new Date())
+    : null;
+  const deadlineSoon = daysUntilDeadline !== null && daysUntilDeadline >= 0 && daysUntilDeadline <= 3;
+  const deadlineCountdown =
+    daysUntilDeadline === 0
+      ? 'Deadline: Today!'
+      : daysUntilDeadline === 1
+      ? 'Deadline: 1 day left'
+      : deadlineSoon
+      ? `Deadline: ${daysUntilDeadline} days left`
+      : null;
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
@@ -23,11 +32,15 @@ export function ActivityCard({ activity, isSaved = false, onToggleSave }: Activi
   };
 
   return (
-    <div className="activity-card">
+    <div
+      className="activity-card"
+      onClick={() => onOpen?.(activity)}
+      style={{ cursor: onOpen ? 'pointer' : 'default' }}
+    >
       {onToggleSave && (
         <button
           className={`save-btn${isSaved ? ' saved' : ''}`}
-          onClick={() => onToggleSave(activity.id)}
+          onClick={e => { e.stopPropagation(); onToggleSave(activity.id); }}
           aria-label={isSaved ? 'Remove from saved' : 'Save activity'}
           title={isSaved ? 'Remove from saved' : 'Save activity'}
         >
@@ -42,7 +55,7 @@ export function ActivityCard({ activity, isSaved = false, onToggleSave }: Activi
           {config.icon} {config.label}
         </span>
         {isFree && <span className="free-badge">Free</span>}
-        {deadlineSoon && <span className="deadline-badge">Deadline Soon</span>}
+        {deadlineCountdown && <span className="deadline-badge">⏰ {deadlineCountdown}</span>}
       </div>
 
       <h3 className="card-title">{activity.title}</h3>
@@ -84,7 +97,7 @@ export function ActivityCard({ activity, isSaved = false, onToggleSave }: Activi
         ))}
       </div>
 
-      <div className="card-actions">
+      <div className="card-actions" onClick={e => e.stopPropagation()}>
         {activity.registration.required && activity.registration.url && (
           <a
             href={activity.registration.url}

@@ -4,16 +4,19 @@ import { HeroSection } from './components/HeroSection';
 import { SearchBar } from './components/SearchBar';
 import { Filters } from './components/Filters';
 import { ActivityCard } from './components/ActivityCard';
+import { ActivityModal } from './components/ActivityModal';
 import { Footer } from './components/Footer';
 import { useActivities } from './hooks/useActivities';
 import { useSavedActivities } from './hooks/useSavedActivities';
 import { sampleActivities } from './data/sampleActivities';
+import type { Activity } from './types/activity';
 import './App.css';
 
 type Tab = 'all' | 'saved';
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('all');
+  const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
 
   const {
     filteredActivities,
@@ -22,6 +25,8 @@ function App() {
     toggleCategory,
     resetFilters,
     activeFilterCount,
+    sortBy,
+    setSortBy,
   } = useActivities(sampleActivities);
 
   const { isSaved, toggleSaved, savedCount } = useSavedActivities();
@@ -56,6 +61,8 @@ function App() {
               query={filters.query}
               onQueryChange={value => updateFilter('query', value)}
               resultCount={filteredActivities.length}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
             />
 
             <div className="content-layout">
@@ -80,6 +87,7 @@ function App() {
                       activity={activity}
                       isSaved={isSaved(activity.id)}
                       onToggleSave={toggleSaved}
+                      onOpen={setSelectedActivity}
                     />
                   ))
                 )}
@@ -103,6 +111,7 @@ function App() {
                     activity={activity}
                     isSaved={true}
                     onToggleSave={toggleSaved}
+                    onOpen={setSelectedActivity}
                   />
                 ))
               )}
@@ -112,6 +121,15 @@ function App() {
       </main>
 
       <Footer />
+
+      {selectedActivity && (
+        <ActivityModal
+          activity={selectedActivity}
+          isSaved={isSaved(selectedActivity.id)}
+          onToggleSave={toggleSaved}
+          onClose={() => setSelectedActivity(null)}
+        />
+      )}
     </div>
   );
 }

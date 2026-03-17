@@ -1,6 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
+import { parseISO } from 'date-fns';
 import type { Activity, ActivityCategory, SearchFilters } from '../types/activity';
 import { AGE_RANGE } from '../utils/constants';
+
+export type SortOption = 'default' | 'date-asc' | 'price-asc' | 'price-desc' | 'deadline';
 
 const defaultFilters: SearchFilters = {
   query: '',
@@ -13,6 +16,7 @@ const defaultFilters: SearchFilters = {
 
 export function useActivities(activities: Activity[]) {
   const [filters, setFilters] = useState<SearchFilters>(defaultFilters);
+  const [sortBy, setSortBy] = useState<SortOption>('default');
 
   const updateFilter = useCallback(<K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -43,7 +47,7 @@ export function useActivities(activities: Activity[]) {
   }, [filters]);
 
   const filteredActivities = useMemo(() => {
-    return activities.filter(activity => {
+    const filtered = activities.filter(activity => {
       // Text search
       if (filters.query) {
         const q = filters.query.toLowerCase();
@@ -86,7 +90,25 @@ export function useActivities(activities: Activity[]) {
 
       return true;
     });
-  }, [activities, filters]);
+
+    return [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'date-asc':
+          return parseISO(a.schedule.startDate).getTime() - parseISO(b.schedule.startDate).getTime();
+        case 'price-asc':
+          return a.registration.fee - b.registration.fee;
+        case 'price-desc':
+          return b.registration.fee - a.registration.fee;
+        case 'deadline': {
+          const dA = a.registration.deadline ? parseISO(a.registration.deadline).getTime() : Infinity;
+          const dB = b.registration.deadline ? parseISO(b.registration.deadline).getTime() : Infinity;
+          return dA - dB;
+        }
+        default:
+          return 0;
+      }
+    });
+  }, [activities, filters, sortBy]);
 
   return {
     filteredActivities,
@@ -95,5 +117,7 @@ export function useActivities(activities: Activity[]) {
     toggleCategory,
     resetFilters,
     activeFilterCount,
+    sortBy,
+    setSortBy,
   };
 }

@@ -1,4 +1,5 @@
 import { Search, Bell, RefreshCw } from 'lucide-react';
+import { WaitlistForm } from './WaitlistForm';
 
 export function HeroSection() {
   return (
@@ -33,6 +34,7 @@ export function HeroSection() {
             </div>
           </div>
         </div>
+        <WaitlistForm />
       </div>
     </section>
   );
