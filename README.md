@@ -1,4 +1,4 @@
-# KidsFinder 🧒
+# KidsActivityFinder 🧒
 
 Local kids activity discovery for the Chelmsford / Lowell MA area. Scrapes recreation departments, libraries, YMCAs, and community boards into one searchable interface.
 
